@@ -51,6 +51,15 @@ are used by the xdg-user-dirs-update command.</para>
 </simplelist></para>
 <para>The values are relative pathnames from the home directory and
 will be translated on a per-path-element basis into the user's locale.</para>
+<para>If a question mark is appended to the name, the directory is created on demand:
+<screen>
+<replaceable>NAME</replaceable>?=<replaceable>VALUE</replaceable>
+</screen>
+Such a directory is added to <filename>user-dirs.dirs</filename> like any other,
+but <command>xdg-user-dirs-update</command> will not create it. This is left to
+the applications which actually need the directory. If <replaceable>VALUE</replaceable>
+is located below the default value of another directory, it is placed below the
+location that the user has currently configured for that directory.</para>
 <para>Lines beginning with a # character are ignored.</para>
 </refsect1>
 

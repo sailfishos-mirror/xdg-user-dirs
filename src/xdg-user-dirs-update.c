@@ -22,6 +22,7 @@ typedef struct
 {
   char *name;
   char *path;
+  int on_demand; /* registered, but only created by applications when needed */
 } Directory;
 
 Directory backwards_compat_dirs[] = {
@@ -672,6 +673,15 @@ load_default_dirs (void)
 
       *key_end = 0;
 
+      /* A '?' suffix marks a directory that we only register, applications
+       * will create it once they actually need it. */
+      dir.on_demand = 0;
+      if (key_end > key && *(key_end - 1) == '?')
+        {
+          *(key_end - 1) = 0;
+          dir.on_demand = 1;
+        }
+
       if (*key == 0 || *value == 0)
         continue;
 
@@ -780,6 +790,7 @@ load_user_dirs (void)
 
       dir.name = xstrdup (key);
       dir.path = shell_unescape (value);
+      dir.on_demand = 0;
       user_dirs = add_directory (user_dirs, &dir);
     }
 
@@ -984,6 +995,68 @@ find_dir (Directory *dirs, const char *name)
   return NULL;
 }
 
+/* Returns the path for an on-demand directory, placed below the location
+ * that the user currently has configured for its parent directory.
+ * E.g. with GAMES?=Library/Games and the Library directory moved to ~/Stuff,
+ * this returns "Stuff/Games".
+ * Returns NULL if there is no usable parent, in which case the translated
+ * default path should be used. */
+static char *
+get_on_demand_path (Directory *default_dir)
+{
+  int i;
+  size_t len, parent_len;
+  Directory *parent, *user_parent;
+  char *translated_rest, *rest, *res;
+
+  parent = NULL;
+  parent_len = 0;
+  for (i = 0; default_dirs[i].name != NULL; i++)
+    {
+      if (&default_dirs[i] == default_dir)
+        continue;
+
+      len = strlen (default_dirs[i].path);
+      while (len > 0 && default_dirs[i].path[len - 1] == '/')
+        len--;
+
+      /* We want the closest parent, so the longest matching path wins */
+      if (len == 0 || len <= parent_len)
+        continue;
+      if (strncmp (default_dir->path, default_dirs[i].path, len) != 0
+          || default_dir->path[len] != '/')
+        continue;
+
+      parent = &default_dirs[i];
+      parent_len = len;
+    }
+
+  if (parent == NULL)
+    return NULL;
+
+  /* An empty path means the parent was disabled by pointing it to the homedir */
+  user_parent = find_dir (user_dirs, parent->name);
+  if (user_parent == NULL || user_parent->path[0] == 0)
+    return NULL;
+
+  translated_rest = localize_path_name (default_dir->path + parent_len);
+  rest = filename_from_utf8 (translated_rest);
+  if (rest == NULL)
+    rest = xstrdup (translated_rest);
+  free (translated_rest);
+
+  len = strlen (user_parent->path);
+  while (len > 1 && user_parent->path[len - 1] == '/')
+    len--;
+
+  res = xmalloc (len + strlen (rest) + 1);
+  memcpy (res, user_parent->path, len);
+  strcpy (res + len, rest);
+  free (rest);
+
+  return res;
+}
+
 static void
 create_dirs (int force)
 {
@@ -1003,6 +1076,10 @@ create_dirs (int force)
 
       if (user_dir && !force)
         {
+          /* On-demand directories may not exist yet, so we keep them as they are */
+          if (default_dir->on_demand)
+            continue;
+
           if (user_dir->path[0] == '/')
             path_name = strdup (user_dir->path);
           else
@@ -1041,11 +1118,17 @@ create_dirs (int force)
 
       if (path_name == NULL)
         {
-          translated_name = localize_path_name (default_dir->path);
-          relative_path_name = filename_from_utf8 (translated_name);
+          if (default_dir->on_demand)
+            relative_path_name = get_on_demand_path (default_dir);
+
           if (relative_path_name == NULL)
-            relative_path_name = strdup (translated_name);
-          free (translated_name);
+            {
+              translated_name = localize_path_name (default_dir->path);
+              relative_path_name = filename_from_utf8 (translated_name);
+              if (relative_path_name == NULL)
+                relative_path_name = strdup (translated_name);
+              free (translated_name);
+            }
           if (relative_path_name[0] == '/')
             path_name
                 = strdup (relative_path_name); /* default path was absolute, not homedir relative */
@@ -1055,8 +1138,9 @@ create_dirs (int force)
 
       if (user_dir == NULL || strcmp (relative_path_name, user_dir->path) != 0)
         {
-          /* Don't make the directories if we're writing a dummy output file */
-          if (dummy_file == NULL && !mkdir_all (path_name))
+          /* Don't make the directories if we're writing a dummy output file,
+           * or if the directory is supposed to be created by applications. */
+          if (dummy_file == NULL && !default_dir->on_demand && !mkdir_all (path_name))
             {
               fprintf (stderr, "Can't create dir %s\n", path_name);
             }
@@ -1067,6 +1151,7 @@ create_dirs (int force)
                 {
                   dir.name = strdup (default_dir->name);
                   dir.path = strdup (relative_path_name);
+                  dir.on_demand = 0;
                   user_dirs = add_directory (user_dirs, &dir);
                 }
               else
@@ -1215,6 +1300,7 @@ main (int argc, char *argv[])
 
           new_dir.name = xstrdup (set_dir);
           new_dir.path = xstrdup (path);
+          new_dir.on_demand = 0;
 
           user_dirs = add_directory (user_dirs, &new_dir);
         }
