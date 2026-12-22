@@ -92,3 +92,4 @@ endif
 if get_option('nls')
   subdir('po')
 endif
+subdir('tests')
