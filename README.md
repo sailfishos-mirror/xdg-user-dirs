@@ -20,8 +20,13 @@ Sysadmins can configure things by editing `/etc/xdg/user-dirs.conf`.
 There are only two settings: you can disable the whole thing, and you can specify the charset encoding used for filenames.
 Sysadmins can also set or change the default directories and their initial values in `/etc/xdg/user-dirs.defaults`.
 
-The well-known directory names are: `DESKTOP`, `DOCUMENTS`, `DOWNLOAD`, `MUSIC`, `PICTURES`, `PROJECTS`, `PUBLICSHARE`,
-`TEMPLATES`, and `VIDEOS`.
+The well-known directory names are: `BOOKS`, `DESKTOP`, `DOCUMENTS`, `DOWNLOAD`, `GAMES`, `LIBRARY`, `MUSIC`, `PICTURES`,
+`PROJECTS`, `PUBLICSHARE`, `TEMPLATES`, and `VIDEOS`.
+
+The `LIBRARY` directory is for data that applications manage for the user, but that the user may still want to look at, copy
+or back up, like saved games, a collection of e-books or the parts libraries of a CAD program. `BOOKS` and `GAMES` are located
+below it by default. These two are marked with a `?` in `user-dirs.defaults` (e.g. `GAMES?=Library/Games`), which means that
+they are only registered and not created. Applications that want to use such a directory must create it first.
 
 `$XDG_CONFIG_HOME/user-dirs.dirs` specifies the current set of directories for the user. This file is in a shell format, so it's easy
 to access from a shell script. This file can also be modified by users (manually or via applications) to change the directories used.

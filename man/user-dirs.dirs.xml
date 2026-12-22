@@ -39,9 +39,12 @@ XDG_<replaceable>NAME</replaceable>_DIR=<replaceable>VALUE</replaceable>
 </para>
 <para>The following names are recognised:
 <simplelist>
+    <member>BOOKS</member>
     <member>DESKTOP</member>
     <member>DOCUMENTS</member>
     <member>DOWNLOAD</member>
+    <member>GAMES</member>
+    <member>LIBRARY</member>
     <member>MUSIC</member>
     <member>PICTURES</member>
     <member>PROJECTS</member>
@@ -51,6 +54,17 @@ XDG_<replaceable>NAME</replaceable>_DIR=<replaceable>VALUE</replaceable>
 </simplelist></para>
 <para><replaceable>VALUE</replaceable> must be of the form
 "$HOME/Path" or "/Path".</para>
+<para>The <literal>LIBRARY</literal> directory is intended for data that
+applications manage for the user, but that the user may still want to look at,
+copy or back up, for example saved games, a collection of e-books or the parts
+libraries of a CAD program. Content that users create and organize themselves
+belongs into the other directories, e.g. <literal>DOCUMENTS</literal> or
+<literal>PICTURES</literal>, and data that users are not expected to touch at
+all should stay in <envar>XDG_DATA_HOME</envar>.</para>
+<para><literal>BOOKS</literal> and <literal>GAMES</literal> are located below the
+<literal>LIBRARY</literal> directory by default. These directories are only
+created on demand, so they may not exist yet. Applications that want to use
+them must create them first.</para>
 <para>Lines beginning with a # character are ignored.</para>
 <para>The format of <filename>user-dirs.dirs</filename> is
 designed to allow direct sourcing of this file in shell scripts.</para>

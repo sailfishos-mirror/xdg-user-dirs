@@ -11,6 +11,11 @@ MUSIC=Music
 PICTURES=Pictures
 VIDEOS=Videos
 PROJECTS=Projects
+LIBRARY=Library
+# Keys ending in '?' are registered, but their directory is only
+# created by applications when they need it.
+GAMES?=Library/Games
+BOOKS?=Library/Books
 # Another alternative is:
 #MUSIC=Documents/Music
 #PICTURES=Documents/Pictures

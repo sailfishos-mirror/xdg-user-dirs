@@ -40,6 +40,10 @@
  * Looks up a XDG user directory of the specified type.
  * Example of types are "DESKTOP" and "DOWNLOAD".
  *
+ * Some directories, like "GAMES" and "BOOKS", are only created on
+ * demand. The returned directory may therefore not exist yet, and
+ * must be created by the caller before it is used.
+ *
  * In case the user hasn't specified any directory for the specified
  * type the value returned is @fallback.
  *
@@ -188,6 +192,10 @@ error:
  *
  * Looks up a XDG user directory of the specified type.
  * Example of types are "DESKTOP" and "DOWNLOAD".
+ *
+ * Some directories, like "GAMES" and "BOOKS", are only created on
+ * demand. The returned directory may therefore not exist yet, and
+ * must be created by the caller before it is used.
  *
  * The return value is always != NULL (unless out of memory),
  * and if a directory

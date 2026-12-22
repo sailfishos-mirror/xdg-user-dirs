@@ -85,9 +85,12 @@ locale.</para>
     <listitem><para>Sets the XDG user dir with the given name.</para>
     <para><replaceable>NAME</replaceable> should be one of the following:
       <simplelist>
+        <member>BOOKS</member>
         <member>DESKTOP</member>
         <member>DOCUMENTS</member>
         <member>DOWNLOAD</member>
+        <member>GAMES</member>
+        <member>LIBRARY</member>
         <member>MUSIC</member>
         <member>PICTURES</member>
         <member>PROJECTS</member>

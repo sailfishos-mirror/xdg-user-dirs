@@ -1,9 +1,12 @@
 const char *strings[] = {
   _("Applications"), _("applications"),
+  _("Books"), _("books"),
   _("Desktop"), _("desktop"),
   _("Documents"), _("documents"),
   _("Download"), _("download"),
   _("Downloads"), _("downloads"),
+  _("Games"), _("games"),
+  _("Library"), _("library"),
   _("Movies"), _("movies"),
   _("Music"), _("music"),
   _("Photos"), _("photos"),

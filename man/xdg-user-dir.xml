@@ -40,9 +40,12 @@ of the special XDG user dirs.</para>
 <para>This command expects the name of an XDG user dir as argument.
 The possible names are:
 <simplelist>
+    <member>BOOKS</member>
     <member>DESKTOP</member>
     <member>DOCUMENTS</member>
     <member>DOWNLOAD</member>
+    <member>GAMES</member>
+    <member>LIBRARY</member>
     <member>MUSIC</member>
     <member>PICTURES</member>
     <member>PROJECTS</member>
@@ -50,6 +53,10 @@ The possible names are:
     <member>TEMPLATES</member>
     <member>VIDEOS</member>
 </simplelist></para>
+<para>The <literal>BOOKS</literal> and <literal>GAMES</literal> directories are only
+created on demand, so the returned directory may not exist yet. See
+<citerefentry><refentrytitle>user-dirs.dirs</refentrytitle><manvolnum>5</manvolnum></citerefentry>
+for details.</para>
 </refsect1>
 
 <refsect1><title>Files</title>
